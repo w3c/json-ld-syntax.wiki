@@ -227,7 +227,7 @@ That is it. The object in a `@dataset` MUST have URI-s (compact URI-s, blank nod
   {
     "@context": {
       ...
-      "dataset": {"@id": "@graph", "@container": "@graph @id"}
+      "dataset": {"@id": "@graph", "@container": ["@graph", "@id"]}
     },
     "dataset" : {
       "URL1" : {
