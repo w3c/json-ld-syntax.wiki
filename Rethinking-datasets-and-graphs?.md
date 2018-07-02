@@ -74,7 +74,13 @@ yields (in TriG):
 
 In other words, the behavior of `@graph` depends on the presence (or not) of some other top level terms or keywords. In one case it is "just" the encoding of a good old _RDF Graph_, in the other case it creates an _RDF Dataset_, _including an explicit default graph_.
 
+> @gkellogg responds:
+> This was considered in the 1.0 timeframe, and the thought at the time was that it was better to "overload" this usage than to introduce a new keyword. There's actually a fair amount of JSON-LD in the field which uses the top-level `@graph` pattern to create a "bush" of objects.
+
 I find this confusing, and borderline wrong. Conceptually, an RDF Graph and an RDF Dataset are _not_ the same. Considering the default Graph of a Dataset to be a Graph at large, ie, that is is all right to represent any RDF graph as the default graph of an imaginary Dataset (essentially: everything is a Dataset...) is conceptually misleading imho. Let us realize, for example, that the RDF WG could never agree on one single semantics on RDF Datasets, see the ["RDF 1.1: On Semantics of RDF Datasets" Note](http://www.w3.org/TR/rdf11-datasets/). We should not ignore this problem in a format that is, at the end of the day, the serialization of RDF.
+
+> @gkellogg responds:
+> `@graph` introduces a graph, a series of them create a dataset. Although, the map structure you introduce below complicates this. Otherwise, I don't quite follow your reasoning which leads to the conclusion that this is misleading.
 
 Bottom line: in my view two very different concepts are conflated in the current usage of `@graph` and it also makes the JSON-LD difficult to conceptualize.
 
@@ -186,6 +192,9 @@ The problem is the fact that we cannot add `@context` globally. However, we are 
 
 It is still a bit of a load on the author, but I would think it is way cleaner. We could go one step further, and consider a top level context to be valid for every element of an array, too. 
 
+> @gkellogg responds:
+> Definitely something to consider, but there is a fair amount of use in the wild using the existing pattern.
+
 ## Datasets
 
 We would have a `@dataset` that would be used only for, well, datasets (we should not use `@graph` to avoid backward compatibility issues, although we should deprecate it).
@@ -210,6 +219,34 @@ We would have a `@dataset` that would be used only for, well, datasets (we shoul
 ```
 
 That is it. The object in a `@dataset` MUST have URI-s (compact URI-s, blank nodes, etc) or `@none` as keys; values can be single objects for a simple Graph with one subject, or a full bush.
+
+> @gkellogg responds:
+> I like the idea of being able to do this using a top-level map. Although, I think we could handle this in a backwards-compatible way using something like the following:
+
+  ```json
+  {
+    "@context": {
+      ...
+      "dataset": {"@id": "@graph", "@container": "@graph @id"}
+    },
+    "dataset" : {
+      "URL1" : {
+          Some RDF statements here
+      },
+      "URL2" : [
+          {
+              We could also define a bush just like above
+          },
+          {
+
+          }
+      ],
+      "@none" : [{
+          Default graph statements here
+      }]
+    }
+  }
+  ```
 
 The flexible way of handling and referring to contexts via an `@id` would make this even easier.
 
